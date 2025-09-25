@@ -15,9 +15,14 @@ import {
 import { CreateUserDto } from './dtos/create-user.dto';
 import { GetUsersParamDto } from './dtos/get-users-param.dto';
 import { PatchUserDto } from './dtos/patch-user.dto';
+import { UsersService } from './providers/users.service';
+import { ApiTags } from '@nestjs/swagger';
 
 @Controller('users')
 export class UsersController {
+
+  constructor(private readonly usersService: UsersService) { }
+
   @Get('{/:id}')
   public getUsers(
     @Param() getUsersParamDto: GetUsersParamDto,
@@ -26,13 +31,7 @@ export class UsersController {
     @Query('page', new DefaultValuePipe(1), ParseIntPipe)
     page: number,
   ) {
-    console.log(getUsersParamDto.id);
-    console.log(limit);
-    console.log(page);
-    if (getUsersParamDto.id) {
-      return `You sent a get request to users/${getUsersParamDto.id} endpoint`;
-    }
-    return 'You sent a get request to users endpoint';
+    return this.usersService.findAll(getUsersParamDto, limit, page)
   }
 
   @Post()
